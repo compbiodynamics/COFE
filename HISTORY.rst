@@ -2,6 +2,16 @@
 History
 =======
 
+1.3.2 (2026-12-18)
+------------------
+* Handled pass by reference behavior of AnnData objects.
+* Implemented formatting pre-commit hooks.
+
+1.3.1 (2026-11-6)
+------------------
+* Matched sample ordering before and after preprocessing.
+* Harmonized CV across different number of cores.
+
 1.3.0 (2025-10-23)
 ------------------
 * Modified COFE to input data and output results in AnnData format akin to scanpy
