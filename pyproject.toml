@@ -4,18 +4,19 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name="COFE"
-version="1.3.0"
-requires-python = ">= 3.9"
+version="1.3.2"
+requires-python = ">= 3.11"
 dependencies = [
+    "anndata >=0.13.4,<0.14",
     "biothings_client>=0.2.6",
+    "ipykernel>=6.29.5",
     "joblib>=1.2.0", 
     "matplotlib>=3.6.2", 
     "numpy>=1.23.5",
     "pandas>=1.5.2",
     "scipy>=1.10.1", 
     "seaborn>=0.13.2",
-    "scikit-learn>=1.2.2", 
-    "ipykernel>=6.29.5"
+    "scikit-learn>=1.2.2"
 ]
 authors = [
     {name="Bharath Ananthasubramaniam", email="bharath.ananthasubramaniam@hu-berlin.de"}
@@ -28,11 +29,10 @@ readme = "README.rst"
 license={file = "LICENSE"}
 keywords=["COFE", "clustering", "unsupervised learning"]
 classifiers=[
-    "Development Status :: 4 - Beta",
+    "Development Status :: 5 - Production/Stable",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.9",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12"
 ]
 
 [tools.setuptools]
@@ -45,6 +45,4 @@ include-package-data = true
 include = ["COFE", "COFE.*"]
 
 [project.urls]
-repository = "https://github.com/bharathananth/COFE"
-
-
+repository = "https://github.com/compbiodynamics/COFE"
