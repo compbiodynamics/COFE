@@ -243,11 +243,11 @@ def cross_validate(
 
         if any(count_nan > len(cv_indices) / 4):
             warn(
-                "Too many runs did not converge for s={}. CV results might be "
-                "unreliable. Try increasing max_iter or reducing the tolerances.".format(
-                    s_choices[count_nan > len(cv_indices) / 4]
+                "Too many runs did not converge for "
+                f"s={s_choices[count_nan > len(cv_indices) / 4]}. CV results"
+                " might be unreliable. Try increasing max_iter or reducing"
+                "the tolerances."
                 )
-            )
 
         mask_size = np.array([m.shape[0] for m in cv_indices]).reshape(repeats, K)
 
@@ -498,7 +498,16 @@ def _multi_start(
             for i in range(restarts)
         )
 
-    ind = np.argmin([r.uns["scpca"]["rss"] for r in runs])
+    if ~np.any([r.uns["scpca"]["converged"] for r in runs]):
+        warn("None of the restarts converged. Disregard the results."
+             "Try increasing  max_iter or reducing the tolerances."
+            )
+
+        ind = np.argmin([r.uns["scpca"]["rss"] for r in runs])
+    else:
+        ind = np.argmin([r.uns["scpca"]["rss"] for r in runs
+                         if r.uns["scpca"]["converged"]])
+
     return runs[ind]
 
 
