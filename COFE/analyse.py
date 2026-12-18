@@ -187,7 +187,7 @@ def cross_validate(
         if ncores is None:
             runs = [
                 _calculate_cv(
-                    adata=adata_train,
+                    adata=adata_train.copy(),
                     s=lamb,
                     tol=tol,
                     tol_z=tol_z,
@@ -213,7 +213,7 @@ def cross_validate(
                 backend_kwargs=dict(inner_max_num_threads=1),
             )(
                 delayed(_calculate_cv)(
-                    adata=adata_train,
+                    adata=adata_train.copy(),
                     s=cvp["lamb"],
                     tol=tol,
                     tol_z=tol_z,
@@ -263,7 +263,7 @@ def cross_validate(
         best_s = s_choices[np.argmin(mean_rss.mean(axis=1))]
 
         best_fit = _multi_start(
-            adata=adata_train,
+            adata=adata_train.copy(),
             s=best_s,
             restarts=restarts,
             tol=tol,
@@ -473,7 +473,7 @@ def _multi_start(
     if ncores is None:
         runs = [
             sparse_cyclic_pca(
-                adata=adata,
+                adata=adata.copy(),
                 s=s,
                 tol=tol,
                 max_iter=max_iter,
@@ -486,7 +486,7 @@ def _multi_start(
         local_seeds = [seeder() for _ in range(restarts)]
         runs = Parallel(n_jobs=ncores)(
             delayed(sparse_cyclic_pca)(
-                adata=adata,
+                adata=adata.copy(),
                 s=s,
                 tol=tol,
                 max_iter=max_iter,
