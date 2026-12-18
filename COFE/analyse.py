@@ -287,7 +287,9 @@ def cross_validate(
         PCs_test = PCs_test / y_circ
 
         adata.varm["PCs"] = best_fit.varm["PCs"]
-        adata.obsm["X_scpca"] = np.vstack((best_fit.obsm["X_scpca"], PCs_test))
+        adata.obsm["X_scpca"] = np.empty(shape=(adata.n_obs, PCs_test.shape[-1]))
+        adata.obsm["X_scpca"][adata.obs["train"], :] = best_fit.obsm["X_scpca"]
+        adata.obsm["X_scpca"][~adata.obs["train"], :] = PCs_test
         adata.uns["scpca"] = best_fit.uns["scpca"]
 
     return adata
