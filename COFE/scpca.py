@@ -6,7 +6,6 @@ principal components for a particular data set.
 
 import numpy as np
 from scipy.linalg import norm
-from warnings import warn
 
 
 def sparse_cyclic_pca(
@@ -185,11 +184,11 @@ def sparse_cyclic_pca_masked(
     p = adata.n_vars
 
     sparsify = False if s is None else True
-    
-    X_zeroed = np.where(mask, 0.0, adata.X)
-    masked_mean = X_zeroed.sum(axis=0)/np.sum(~mask, axis=0)
 
-    Z = np.where(mask, masked_mean[None,:], adata.X)
+    X_zeroed = np.where(mask, 0.0, adata.X)
+    masked_mean = X_zeroed.sum(axis=0) / np.sum(~mask, axis=0)
+
+    Z = np.where(mask, masked_mean[None, :], adata.X)
 
     rng = np.random.default_rng(seed=seed)
     v_1 = rng.laplace(size=(p, 1))
@@ -311,11 +310,11 @@ def _opt_thresh(x, s):
             / (low + 1)
             * ((s * np.sqrt((low + 1 - psi_low**2) / (low + 1 - s**2))) - psi_low)
         )
-        l = max(x_tilde[low] - delta, 0)
-        return _soft_thresh(x, l)
+        limit = max(x_tilde[low] - delta, 0)
+        return _soft_thresh(x, limit)
 
 
-def _soft_thresh(x, l):
+def _soft_thresh(x, limit):
     """Soft-thresholding function.
     Method to reduce absolute values of vector entries by a specifc
     quantity.
@@ -324,7 +323,7 @@ def _soft_thresh(x, l):
     ----------
     x : ndarray
         1D vectors of values
-    l : float
+    limit : float
         positive quantity by which to reduce absolute value of each
         entry of x
 
@@ -339,7 +338,7 @@ def _soft_thresh(x, l):
         if thresholding quantity is not positive
     """
 
-    if l < 0:
+    if limit < 0:
         raise ValueError("Thresholding quantity must be non-negative.")
     x_tilde = np.abs(x)
-    return np.sign(x) * np.maximum(x_tilde - l, 0)
+    return np.sign(x) * np.maximum(x_tilde - limit, 0)

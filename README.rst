@@ -27,8 +27,8 @@ Installation
    - Git installed on your system. You can download and install Git from the `official Git website <https://git-scm.com/downloads>`_.
    - Conda installed on your system. You can download and install conda from `official Conda website <https://docs.conda.io/projects/conda/en/latest/user-guide/install/index.html>`_.
 
-* Install and 
-   #. Open a terminal or command prom 
+* Install and
+   #. Open a terminal or command prom
 
 * Clone the COFE Repository
    #. Open a terminal or command prompt.
@@ -36,17 +36,17 @@ Installation
    #. Clone the COFE repository from GitHub by running the following command:
 
    .. code-block:: bash
-   
+
       git clone https://github.com/bharathananth/COFE.git
 
 * Installation
    #. Navigate to the COFE directory:
 
       .. code-block:: bash
-      
+
          cd COFE
 
-   #. Install and switch to *circular_ordering-env* environment: 
+   #. Install and switch to *circular_ordering-env* environment:
 
       .. code-block:: bash
 
@@ -56,20 +56,20 @@ Installation
    #. You can install COFE and its dependencies by running the following command:
 
       .. code-block:: bash
-   
+
          python -m pip install .
 
 * Verify Installation
    To verify that COFE is installed correctly, you can try importing it in a Python environment. Open a Python interpreter or create a new Python script, and then try importing COFE:
 
    .. code-block:: python
-   
+
       import COFE as cf
 
 Getting Started
 ---------------
 
-You can get started with COFE by running it on synthetic data, as illustrated in the Jupyter notebook 
+You can get started with COFE by running it on synthetic data, as illustrated in the Jupyter notebook
 ``synthetic_data_example.ipynb`` located in the ``docs/`` folder.
 
 For detailed usage, refer to the docstrings of the COFE functions.

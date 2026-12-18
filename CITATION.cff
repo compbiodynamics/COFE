@@ -24,7 +24,7 @@ abstract: >-
   rhythms across cohorts. COFE can simultaneously assign
   time labels to samples and identify rhythmic data features
   used for temporal reconstruction, while also detecting
-  invalid orderings. 
+  invalid orderings.
 keywords:
   - machine learning
   - snapshot data

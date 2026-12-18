@@ -3,7 +3,6 @@
 This module contains functions to plot results of the temporal reconstruction.
 """
 
-import anndata as ad
 import numpy as np
 import matplotlib as mp
 import seaborn as sns

@@ -4,7 +4,7 @@ channels:
   - bioconda
 dependencies:
   - python=3.9.15
-  - ipython=8.6.0  
+  - ipython=8.6.0
   - jupyter=1.0.0
   - matplotlib=3.6.2
   - numpy=1.24.1
@@ -15,4 +15,3 @@ dependencies:
   - biothings_client=0.2.6
   - pyarrow=10.0.1
   - scikit-learn=1.2.2
-

@@ -2,10 +2,7 @@
 
 """Tests for `COFE` package."""
 
-
 import unittest
-
-from COFE import COFE
 
 
 class TestCofe(unittest.TestCase):

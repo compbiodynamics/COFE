@@ -6,11 +6,8 @@ loading vectors, and analyse data using SPCA principal components.
 
 from warnings import warn
 
-import anndata as ad
 import numpy as np
 from joblib import Parallel, delayed
-from scipy.interpolate import interp1d
-from scipy.linalg import norm
 
 from COFE.scpca import sparse_cyclic_pca, sparse_cyclic_pca_masked
 
@@ -177,7 +174,8 @@ def cross_validate(
 
         rng = np.random.default_rng(seed=seed)
 
-        seeder = lambda: rng.integers(0, 2**32 - 1)
+        def seeder():
+            return rng.integers(0, 2**32 - 1)
 
         cv_indices = _shuffled_checkerboard(
             adata_train.shape, K, repeats, seed=seeder()
@@ -247,7 +245,7 @@ def cross_validate(
                 f"s={s_choices[count_nan > len(cv_indices) / 4]}. CV results"
                 " might be unreliable. Try increasing max_iter or reducing"
                 "the tolerances."
-                )
+            )
 
         mask_size = np.array([m.shape[0] for m in cv_indices]).reshape(repeats, K)
 
@@ -293,49 +291,6 @@ def cross_validate(
         adata.uns["scpca"] = best_fit.uns["scpca"]
 
     return adata
-
-
-def predict_time(X_test, cv_results, true_times=None, period=24.0):
-    """Predict the phase for test data using the training results from the
-    cross validation run on the training data
-
-    Parameters
-    ----------
-    X_test : ndarray
-        preprocessed test data matrix
-    cv_results : dict
-        output of the cross-validation on the test data
-    true_times : array, optional
-        known reference times for the samples to compare the
-        reconstruction against, by default None
-    period : double, optional
-        period of the underlying rhythm, by default 24.0
-
-    Returns
-    -------
-    AnnData object with the cross-validation results augmented with following information
-    {
-        'phase': ndarray
-            the estimated phases of the samples modulo 1
-         'MAPE': float
-            median absolute error of prediction if true_times are provided
-         'FCC': float
-            Fisher (circular) correlation coefficient if true_times are provided
-         'true_times': ndarray
-            1D array of true/reference sample times for each sample in data
-    }
-    """
-    V = cv_results["SLs"]
-    pred_phase, mape_value, circ_corr = calculate_mape(
-        X_test @ V, true_times, period=period
-    )
-
-    return {
-        "phase": pred_phase,
-        "MAPE": mape_value,
-        "FCC": circ_corr,
-        "true_times": true_times,
-    } | cv_results
 
 
 def estimate_phase(adata, train=False):
@@ -471,7 +426,9 @@ def _multi_start(
 ):
     rng = np.random.default_rng(seed=seed)
 
-    seeder = lambda: rng.integers(0, 2**32 - 1)
+    def seeder():
+        return rng.integers(0, 2**32 - 1)
+
     if ncores is None:
         runs = [
             sparse_cyclic_pca(
@@ -493,20 +450,22 @@ def _multi_start(
                 tol=tol,
                 max_iter=max_iter,
                 scale_by_features=scale_by_features,
-                seed=local_seeds[i]
+                seed=local_seeds[i],
             )
             for i in range(restarts)
         )
 
     if ~np.any([r.uns["scpca"]["converged"] for r in runs]):
-        warn("None of the restarts converged. Disregard the results."
-             "Try increasing  max_iter or reducing the tolerances."
-            )
+        warn(
+            "None of the restarts converged. Disregard the results."
+            "Try increasing  max_iter or reducing the tolerances."
+        )
 
         ind = np.argmin([r.uns["scpca"]["rss"] for r in runs])
     else:
-        ind = np.argmin([r.uns["scpca"]["rss"] for r in runs
-                         if r.uns["scpca"]["converged"]])
+        ind = np.argmin(
+            [r.uns["scpca"]["rss"] for r in runs if r.uns["scpca"]["converged"]]
+        )
 
     return runs[ind]
 
