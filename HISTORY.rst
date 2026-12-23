@@ -2,6 +2,11 @@
 History
 =======
 
+1.3.3 (2026-12-23)
+------------------
+* Units tests for modules and entire package.
+* Fixed some bugs in input validation and edge case inputs.
+
 1.3.2 (2026-12-18)
 ------------------
 * Handled pass by reference behavior of AnnData objects.

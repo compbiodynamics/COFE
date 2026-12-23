@@ -56,18 +56,15 @@ def preprocess_data(
     )
 
     # Imputing extreme values
-    if impute is not None:
-        if isinstance(impute, float) and impute < 100.0 and impute > 0.0:
-            upper_bound = np.percentile(
-                X_train_, 100 - impute / 2, axis=0, keepdims=True
-            )
-            lower_bound = np.percentile(X_train_, impute / 2, axis=0, keepdims=True)
-            X_train_ = np.maximum(np.minimum(X_train_, upper_bound), lower_bound)
-            if X_test_ is not None:
-                X_test_ = np.maximum(np.minimum(X_test_, upper_bound), lower_bound)
-                adata.X = np.vstack((X_train_, X_test_))
-            else:
-                adata.X = X_train_
+    if isinstance(impute, (int, float)) and impute < 100.0 and impute > 0.0:
+        upper_bound = np.percentile(X_train_, 100 - impute / 2, axis=0, keepdims=True)
+        lower_bound = np.percentile(X_train_, impute / 2, axis=0, keepdims=True)
+        X_train_ = np.maximum(np.minimum(X_train_, upper_bound), lower_bound)
+        if X_test_ is not None:
+            X_test_ = np.maximum(np.minimum(X_test_, upper_bound), lower_bound)
+            adata.X = np.vstack((X_train_, X_test_))
+        else:
+            adata.X = X_train_
 
     adata.var["mean"] = X_train_.mean(axis=0)
     adata.var["std"] = X_train_.std(axis=0)
@@ -79,7 +76,7 @@ def preprocess_data(
             raise ValueError("mean_threshold must be a float")
 
     if scaling_threshold is not None:
-        if isinstance(mean_threshold, (int, float)):
+        if isinstance(scaling_threshold, (int, float)):
             adata = adata[:, adata.var["std"] >= 1 / scaling_threshold].copy()
         else:
             raise ValueError("scaling_threshold must be a float")
@@ -166,16 +163,34 @@ def cross_validate(
             rss of the chosen 's'
     }
     """
+    adata_train = adata[adata.obs["train"], :].copy()
+
+    rng = np.random.default_rng(seed=seed)
+
+    def seeder():
+        return rng.integers(0, 2**32 - 1)
+
     if s_choices is None:
-        best_s = None
-        cv_stats = None
+        best_fit = _multi_start(
+            adata=adata_train.copy(),
+            s=None,
+            restarts=restarts,
+            tol=tol,
+            tol_z=tol_z,
+            max_iter=max_iter,
+            ncores=ncores,
+            scale_by_features=scale_by_features,
+            seed=seeder(),
+        )
+        best_fit.uns["scpca"].update(
+            {
+                "best_s": s_choices,
+                "s_choices": s_choices,
+                "runs": list(),
+            }
+        )
     else:
-        adata_train = adata[adata.obs["train"], :].copy()
-
-        rng = np.random.default_rng(seed=seed)
-
-        def seeder():
-            return rng.integers(0, 2**32 - 1)
+        s_choices = np.array(s_choices)
 
         cv_indices = _shuffled_checkerboard(
             adata_train.shape, K, repeats, seed=seeder()
@@ -279,16 +294,16 @@ def cross_validate(
             }
         )
 
-        X_test = adata[~adata.obs["train"], :].X
-        PCs_test = X_test @ best_fit.varm["PCs"]
-        y_circ = np.sqrt((PCs_test**2).sum(axis=1, keepdims=True))
-        PCs_test = PCs_test / y_circ
+    X_test = adata[~adata.obs["train"], :].X
+    PCs_test = X_test @ best_fit.varm["PCs"]
+    y_circ = np.sqrt((PCs_test**2).sum(axis=1, keepdims=True))
+    PCs_test = PCs_test / y_circ
 
-        adata.varm["PCs"] = best_fit.varm["PCs"]
-        adata.obsm["X_scpca"] = np.empty(shape=(adata.n_obs, PCs_test.shape[-1]))
-        adata.obsm["X_scpca"][adata.obs["train"], :] = best_fit.obsm["X_scpca"]
-        adata.obsm["X_scpca"][~adata.obs["train"], :] = PCs_test
-        adata.uns["scpca"] = best_fit.uns["scpca"]
+    adata.varm["PCs"] = best_fit.varm["PCs"]
+    adata.obsm["X_scpca"] = np.empty(shape=(adata.n_obs, PCs_test.shape[-1]))
+    adata.obsm["X_scpca"][adata.obs["train"], :] = best_fit.obsm["X_scpca"]
+    adata.obsm["X_scpca"][~adata.obs["train"], :] = PCs_test
+    adata.uns["scpca"] = best_fit.uns["scpca"]
 
     return adata
 
@@ -352,11 +367,13 @@ def estimate_phase(adata, train=False):
                     -angles + diff_offsets_acw[best_offset_ind_acw][1]
                 ) % 1
                 mape_value = diff_offsets_acw[best_offset_ind_acw][0]
+
+            adjusted_opt_angles = adjusted_opt_angles * adata.uns["period"]
         else:
-            adjusted_opt_angles = angles
+            adjusted_opt_angles = angles * 24.0
 
         adata.uns["scpca"].update({"MAPE": mape_value})
-        adata.obs["phase"] = adjusted_opt_angles * adata.uns["period"]
+        adata.obs["phase"] = adjusted_opt_angles
 
     return adata
 

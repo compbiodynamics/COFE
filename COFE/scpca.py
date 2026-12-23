@@ -51,12 +51,12 @@ def sparse_cyclic_pca(
     rng = np.random.default_rng(seed=seed)
     v_1 = rng.laplace(size=(p, 1))
     if scale_by_features:
-        v_1 = v_1 * adata.var["std"].to_numpy()
+        v_1 = v_1 * adata.var["std"].to_numpy()[:, None]
     Sv_1 = _opt_thresh(v_1, s) if sparsify else v_1.copy()
     v_1 = Sv_1 / norm(Sv_1, ord=2)
     v_2 = rng.laplace(size=(p, 1))
     if scale_by_features:
-        v_2 = v_2 * adata.var["std"].to_numpy()
+        v_2 = v_2 * adata.var["std"].to_numpy()[:, None]
     Sv_2 = _opt_thresh(v_2, s) if sparsify else v_2.copy()
     v_2 = Sv_2 / norm(Sv_2, ord=2)
 
@@ -193,12 +193,12 @@ def sparse_cyclic_pca_masked(
     rng = np.random.default_rng(seed=seed)
     v_1 = rng.laplace(size=(p, 1))
     if scale_by_features:
-        v_1 = v_1 * adata.var["std"].to_numpy()
+        v_1 = v_1 * adata.var["std"].to_numpy()[:, None]
     Sv_1 = _opt_thresh(v_1, s) if sparsify else v_1.copy()
     v_1 = Sv_1 / norm(Sv_1, ord=2)
     v_2 = rng.laplace(size=(p, 1))
     if scale_by_features:
-        v_2 = v_2 * adata.var["std"].to_numpy()
+        v_2 = v_2 * adata.var["std"].to_numpy()[:, None]
     Sv_2 = _opt_thresh(v_2, s) if sparsify else v_2.copy()
     v_2 = Sv_2 / norm(Sv_2, ord=2)
 

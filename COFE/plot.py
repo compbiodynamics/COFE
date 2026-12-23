@@ -71,7 +71,7 @@ def plot_circular_ordering(adata, filename=None, **kwargs):
 
     ax = fig.add_subplot(gs[0, 2])
     ax.plot([0, 1], [0, 1], lw=2.0, ls=(0, (5, 8)), c="r")
-    if "time" in adata.obs_keys():
+    if "time" in adata.obs:
         sns.scatterplot(
             x=(adata.obs["time"] % adata.uns["period"]),
             y=adata.obs["phase"],
@@ -192,9 +192,9 @@ def plot_markers(adata, translate=False, **kwargs):
     if translate:
         mg = biothings_client.get_client("gene")
         symbols = mg.getgenes(df.index.values, as_dataframe=True, fields="symbol")
-        df.set_index(symbols["symbol"].values, inplace=True)
+        df = df.set_index(symbols["symbol"].to_numpy())
 
-    df.reset_index(level=0, inplace=True)
+    df = df.reset_index(level=0)
 
     df = pd.melt(df, id_vars="index", value_vars=["X", "Y"], var_name="CPC")
     ax = sns.catplot(
@@ -224,8 +224,8 @@ def print_markers(adata, translate=False):
     if translate:
         mg = biothings_client.get_client("gene")
         symbols = mg.getgenes(df.index.values, as_dataframe=True, fields="symbol")
-        df.set_index(symbols["symbol"].values, inplace=True)
+        df = df.set_index(symbols["symbol"].to_numpy())
 
-    df.reset_index(level=0, inplace=True, names="index")
+    df = df.reset_index(level=0)
 
     return df["index"].unique()
