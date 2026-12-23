@@ -46,3 +46,24 @@ include = ["COFE", "COFE.*"]
 
 [project.urls]
 repository = "https://github.com/compbiodynamics/COFE"
+
+[tool.pixi.workspace]
+channels = ["conda-forge"]
+platforms = ["osx-arm64"]
+
+[tool.pixi.pypi-dependencies]
+COFE = { path = ".", editable = true }
+
+[tool.pixi.tasks]
+
+[tool.pixi.dependencies]
+h5py = ">=3.16.0,<4"
+
+[tool.pixi.feature.test.dependencies]
+pytest = ">=9.2.0,<10"
+
+[tool.pixi.environments.test]
+features = ["test"]
+
+[tool.pixi.environments.test.tasks]
+tests = "pytest tests -x -q"
