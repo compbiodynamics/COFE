@@ -34,3 +34,12 @@ repos:
     - id: validate-pyproject
       # Optional extra validations from SchemaStore:
       additional_dependencies: ["validate-pyproject-schema-store[all]"]
+
+- repo: local
+  hooks:
+    - id: pytest
+      name: pytest
+      entry: pixi run -e test tests
+      language: system
+      pass_filenames: false
+      stages: [ pre-push ]
